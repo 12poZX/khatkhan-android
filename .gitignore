@@ -1,0 +1,12 @@
+build/
+assets/
+work/
+upstream/
+debug.keystore
+app/res/mipmap-*/ic_launcher.png
+app/res/drawable-xxxhdpi/ic_launcher_foreground.png
+*.apk
+*.apks
+*.aab
+*.idsig
+.DS_Store

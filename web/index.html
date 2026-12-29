@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>خط‌خوان</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Vazirmatn;src:url('./vendor/Vazirmatn-Variable.ttf') format('truetype');font-weight:100 900;font-display:swap}
+:root{
+  --bg:#fffaf0; --card:#ffffff; --ink:#171512; --muted:#6f6a5e; --line:#e8dfc9;
+  --accent:#ffd24a; --accent-ink:#171512; --mark:#ffe58a; --doubt:#e07b00;
+  --btn:#171512; --btn-ink:#fffaf0; --soft:#f4ecd8; --danger:#b3261e;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#161410;--card:#201d17;--ink:#f3ecdc;--muted:#a79e8a;--line:#38332a;
+    --mark:#6b5510;--soft:#2a261e;--btn:#ffd24a;--btn-ink:#171512}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:Vazirmatn,system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  font-size:17px;line-height:1.9;padding:env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom))}
+main{max-width:640px;margin:0 auto}
+header{padding:22px 2px 6px}
+h1{font-size:40px;font-weight:900;margin:0;line-height:1.25}
+h1 .dot{color:var(--doubt)}
+.sub{color:var(--muted);margin:2px 0 0;font-size:16px}
+.badge{display:inline-block;background:var(--accent);color:var(--accent-ink);border-radius:999px;
+  padding:0 12px;font-size:13px;font-weight:700;line-height:2;margin-top:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+button{font-family:inherit;font-size:16px;font-weight:700;border:0;border-radius:14px;
+  padding:12px 18px;cursor:pointer;background:var(--soft);color:var(--ink);line-height:1.6}
+button:active{transform:scale(.98)}
+button.primary{background:var(--btn);color:var(--btn-ink);flex:1;min-width:150px;font-size:18px;padding:16px}
+button.ghost{background:transparent;border:1.5px solid var(--line)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+.hint{color:var(--muted);font-size:14px;margin:10px 2px 0}
+.toggle{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px}
+.toggle input{width:22px;height:22px;accent-color:#c79a00}
+#status{margin-top:16px;font-size:15px;color:var(--muted);min-height:1.9em}
+#status.err{color:var(--danger);font-weight:700}
+.bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;display:none;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .25s}
+#previews{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#previews img{width:74px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+#resultCard{display:none}
+#result p{margin:0;min-height:1.9em;white-space:pre-wrap;word-break:break-word}
+#result p.doubt{border-inline-start:3px solid var(--doubt);padding-inline-start:8px}
+#result mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 2px}
+.pageSep{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:14px 0 8px}
+.pageSep::before,.pageSep::after{content:"";flex:1;border-top:1px dashed var(--line)}
+textarea{width:100%;min-height:320px;font-family:inherit;font-size:17px;line-height:1.9;
+  background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px;display:none}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.actions button{padding:13px 8px}
+footer{color:var(--muted);font-size:13.5px;margin-top:22px;padding:0 2px}
+footer a{color:inherit;font-weight:700}
+.spin{display:inline-block;width:16px;height:16px;border:2.5px solid var(--line);
+  border-top-color:var(--doubt);border-radius:50%;vertical-align:-3px;margin-inline-end:7px;
+  animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>خط‌خوان<span class="dot">.</span></h1>
+    <p class="sub">متن چاپی فارسی رو از عکس، اسکن یا PDF دربیار؛ تایپی و قابل ویرایش تحویل بگیر.</p>
+    <span class="badge">کاملاً روی خود گوشی · بدون اینترنت · فایل جایی نمی‌ره</span>
+  </header>
+
+  <section class="card">
+    <div class="row">
+      <button id="camera" class="primary">📷 عکس بگیر</button>
+      <button id="pick" class="primary">🖼 عکس یا PDF انتخاب کن</button>
+    </div>
+    <input id="file" type="file" accept="image/*,application/pdf,.pdf" multiple hidden>
+    <label class="toggle">
+      <input id="nastaliq" type="checkbox">
+      <span>متن نستعلیق هم بخون <span class="hint">(خوانندهٔ جداگانه، نسخهٔ اول؛ بار اول چند ثانیه طول می‌کشه)</span></span>
+    </label>
+    <p class="hint">برای متن چاپی کتاب، نامه، فرم و روزنامه‌ست؛ دست‌خط رو نمی‌خونه.
+      می‌تونی چند عکس رو با هم انتخاب کنی، یا عکس/PDF رو از برنامه‌های دیگه با «اشتراک‌گذاری» بفرستی توی خط‌خوان.</p>
+    <div id="previews"></div>
+    <div id="status" role="status"><span class="spin"></span>دارم خواننده رو آماده می‌کنم…</div>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <div class="row" style="margin-top:10px">
+      <button id="cancel" class="ghost" style="display:none">لغو کن</button>
+    </div>
+  </section>
+
+  <section class="card" id="resultCard">
+    <div id="result" lang="fa" dir="rtl"></div>
+    <textarea id="edit" lang="fa" dir="rtl" aria-label="ویرایش متن"></textarea>
+    <p class="hint">زردها و خط‌های با نوار نارنجی یعنی خواننده ازشون مطمئن نیست؛ خودت چکشون کن، مخصوصاً عددها رو.</p>
+    <div class="actions">
+      <button id="copy">📋 کپی متن</button>
+      <button id="shareText">↗ اشتراک‌گذاری متن</button>
+      <button id="editBtn">✏️ ویرایش متن</button>
+      <button id="saveTxt">💾 ذخیرهٔ متن (.txt)</button>
+      <button id="savePdf">📄 PDF تایپی</button>
+      <button id="saveDocx">📝 فایل ورد (.docx)</button>
+      <button id="sharePdf">↗ اشتراک PDF تایپی</button>
+      <button id="saveSearchable">🔎 PDF جست‌وجوپذیر</button>
+    </div>
+  </section>
+
+  <footer>
+    بر پایهٔ <a href="#" id="siteLink">خط‌خوان (khatkhan.app)</a>، پروژهٔ متن‌باز خواندن متن چاپی فارسی
+    با مجوز Apache-2.0؛ مدل khatkhan-k8. کد پروژه:
+    <a href="#" id="repoLink">github.com/RezaRoustaei/khatkhan</a><br>
+    این نسخهٔ اندرویدی همهٔ مدل‌ها رو داخل خودش داره و هیچ مجوزی (اینترنت، دوربین، حافظه) نمی‌خواد.
+  </footer>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
