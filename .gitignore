@@ -10,3 +10,4 @@ app/res/drawable-xxxhdpi/ic_launcher_foreground.png
 *.aab
 *.idsig
 .DS_Store
+HANDOFF.md
