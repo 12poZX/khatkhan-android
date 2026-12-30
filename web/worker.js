@@ -18,8 +18,9 @@ import { Reader } from './khatkhan.js'
 ort.env.wasm.wasmPaths = new URL('./vendor/', import.meta.url).href
 // Several threads only where the page is cross-origin isolated (the app
 // serves COOP/COEP headers); otherwise one thread, as upstream does.
-ort.env.wasm.numThreads = self.crossOriginIsolated
-  ? Math.min(4, navigator.hardwareConcurrency || 1) : 1
+// One thread only: threaded WASM in an Android WebView worker can fail
+// mid-run on real phones (undefined tensors), breaking every read.
+ort.env.wasm.numThreads = 1
 ort.env.logLevel = 'error'
 
 async function bytes(path) {
@@ -100,7 +101,17 @@ async function jpegImage(jpeg) {
   return { w: bmp.width, h: bmp.height, c: 3, data }
 }
 
-const failed = (e) => postMessage({ type: 'error', message: String((e && e.message) || e) })
+function shrink(img) {
+  if (!img || img.w < 800 || img.h < 800) return null
+  const w = Math.floor(img.w / 2), h = Math.floor(img.h / 2)
+  const data = new Uint8Array(w * h * 3)
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const s = ((2 * y) * img.w + 2 * x) * 3, d = (y * w + x) * 3
+    data[d] = img.data[s]; data[d + 1] = img.data[s + 1]; data[d + 2] = img.data[s + 2]
+  }
+  return { w, h, c: 3, data }
+}
+const failed = (e) => postMessage({ type: 'error', message: String((e && e.message) || e), stack: String((e && e.stack) || '') })
 const making = makeReader()
 making.then(() => postMessage({
   type: 'ready', threads: ort.env.wasm.numThreads,
@@ -136,8 +147,18 @@ self.onmessage = async ({ data: m }) => {
       postMessage({ type: 'nastaliq', on: !!m.on })
     } else if (m.type === 'page') {
       const t = performance.now()
-      const lines = await reader.readPage(m.image,
-        (stage, done, total) => postMessage({ type: 'progress', stage, done, total }))
+      let lines
+      try {
+        lines = await reader.readPage(m.image,
+          (stage, done, total) => postMessage({ type: 'progress', stage, done, total }))
+      } catch (e) {
+        // One retry at half size: large photos can exhaust the WebView
+        // worker's memory and surface as undefined tensors.
+        const small = shrink(m.image)
+        if (!small) throw e
+        lines = await reader.readPage(small,
+          (stage, done, total) => postMessage({ type: 'progress', stage, done, total }))
+      }
       const jpeg = await pageJpeg(m.image)
       session.pages.push({ jpeg, w: m.image.w, h: m.image.h })
       postMessage({

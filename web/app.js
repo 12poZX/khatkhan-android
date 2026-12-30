@@ -42,6 +42,14 @@ function setBar(frac) {
   bar.style.display = 'block'
   $('barFill').style.width = `${Math.round(100 * Math.min(1, Math.max(0, frac)))}%`
 }
+function wireCopyError(e) {
+  const b = $('copyErr')
+  if (b) b.onclick = async () => {
+    const report = `خط‌خوان ۱٫۲\n${(e && e.message) || e}\n${(e && e.stack) || ''}`
+    try { await navigator.clipboard.writeText(report); b.textContent = 'کپی شد' }
+    catch { b.textContent = report }
+  }
+}
 function setBusy(on) {
   busy = on
   for (const id of ['camera', 'pick', 'nastaliq']) {
@@ -282,8 +290,8 @@ function makeWorker() {
     } else if (m.type === 'note') {
       exportNotes.push(m.message)
     } else if (m.type === 'error') {
-      if (waiter) { waiter.reject(new Error(m.message)); waiter = null }
-      else setStatus(`خطا: ${m.message}`, true)
+      if (waiter) { const err = new Error(m.message); err.stack = m.stack || err.stack; waiter.reject(err); waiter = null }
+      else setStatus('یک خطا پیش آمد. دوباره تلاش کن.', true)
     } else if (waiter && waiter.types.has(m.type)) {
       const w = waiter; waiter = null; w.resolve(m)
     }
@@ -434,7 +442,7 @@ async function processSources(list, options = {}) {
     if (String(e.message).includes('password') || String(e.message).includes('Password')) {
       setStatus('این PDF رمز داره و نمی‌تونم بازش کنم.', true)
     } else if (!cancelled) {
-      setStatus(`نشد: ${e.message}`, true)
+      setStatus('خواندن نشد. عکس را نزدیک‌تر و صاف‌تر بگیر و دوباره تلاش کن؛ اگر باز هم نشد، گزارش خطا را کپی کن و بفرست. <button id="copyErr" type="button">کپی گزارش خطا</button>', true); wireCopyError(e)
     }
   } finally {
     cancelled = false
@@ -533,7 +541,7 @@ async function exportFile(format, share = false) {
       + (editedText !== null ? ' توجه: PDF و ورد از متن اصلی خوانده‌شده ساخته می‌شن، نه ویرایش تو.' : '')
       + (exportNotes.length ? ' ' + exportNotes.join(' ') : ''))
   } catch (e) {
-    if (!cancelled) setStatus(`ساخت فایل نشد: ${e.message}`, true)
+    if (!cancelled) setStatus('ساخت فایل نشد. دوباره تلاش کن؛ اگر باز هم نشد، گزارش خطا را کپی کن و بفرست. <button id="copyErr" type="button">کپی گزارش خطا</button>', true); wireCopyError(e)
   } finally {
     cancelled = false
     setBusy(false)
@@ -580,7 +588,7 @@ $('nastaliq').onchange = async () => {
     setStatus(on ? 'خوانندهٔ نستعلیق روشن شد.' : 'خوانندهٔ نستعلیق خاموش شد.')
   } catch (e) {
     $('nastaliq').checked = !on
-    setStatus(`نشد: ${e.message}`, true)
+    setStatus('خواندن نشد. عکس را نزدیک‌تر و صاف‌تر بگیر و دوباره تلاش کن؛ اگر باز هم نشد، گزارش خطا را کپی کن و بفرست. <button id="copyErr" type="button">کپی گزارش خطا</button>', true); wireCopyError(e)
     setBusy(false)
     return
   }
@@ -648,7 +656,7 @@ window.__incomingMany = async (items) => {
       list.push({ blob: new Blob([blob], { type: mime || blob.type }), name })
     }
     if (list.length) processSources(list)
-  } catch (e) { setStatus(`فایل ورودی باز نشد: ${e.message}`, true) }
+  } catch (e) { setStatus('فایل ورودی باز نشد. فایل دیگری را انتخاب کن.', true) }
 }
 
 renderHistory()

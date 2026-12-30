@@ -26,10 +26,12 @@ if [ -d "$UPSTREAM/browser/vendor" ] && [ -d "$UPSTREAM/browser/models" ]; then
   echo "refreshing assets/www from $UPSTREAM"
   rm -rf assets/www
   mkdir -p assets/www/models
-  cp web/index.html web/*.js assets/www/
   for f in "$UPSTREAM"/browser/*.js; do
     case "$(basename "$f")" in demo.js) ;; *) cp "$f" assets/www/ ;; esac
   done
+  # The app's own web files overlay upstream's (notably worker.js, which
+  # upstream also ships); copying them first would lose the app worker.
+  cp web/index.html web/*.js assets/www/
   cp -r "$UPSTREAM/browser/vendor" assets/www/vendor
   # pdf.js's worker calls Uint8Array.toHex() unguarded; give older WebViews
   # the polyfill by prepending it to the bundled worker file.
@@ -58,7 +60,7 @@ fi
   --manifest app/AndroidManifest.xml \
   -A assets \
   --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 2 --version-name 1.1 \
+  --version-code 3 --version-name 1.2 \
   build/compiled.zip
 
 # Java -> class -> dex
