@@ -44,6 +44,18 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .25s}
 #previews{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #previews img{width:74px;height:96px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+h2{font-size:22px;margin:0 0 4px;line-height:1.5}
+#historyCard{display:none}
+.historyItem{border-top:1px solid var(--line);padding:12px 0 4px}
+.historyItem:first-of-type{border-top:0}
+.historyTitle{font-weight:800;overflow-wrap:anywhere}
+.historyMeta,.historyPreview{color:var(--muted);font-size:14px}
+.historyPreview{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.historyActions{display:flex;gap:8px;margin-top:8px}
+.historyActions button{padding:8px 14px;font-size:15px}
+.currentBadge{display:inline-block;background:var(--soft);border-radius:999px;padding:0 10px;
+  font-size:13px;font-weight:700;margin-inline-start:8px}
+#draftStatus{color:var(--muted);font-size:14px;margin:12px 2px 0;min-height:1.9em}
 #resultCard{display:none}
 #result p{margin:0;min-height:1.9em;white-space:pre-wrap;word-break:break-word}
 #result p.doubt{border-inline-start:3px solid var(--doubt);padding-inline-start:8px}
@@ -90,9 +102,16 @@ footer a{color:inherit;font-weight:700}
     </div>
   </section>
 
+  <section class="card" id="historyCard" aria-labelledby="historyTitle">
+    <h2 id="historyTitle">تاریخچهٔ سندها</h2>
+    <p class="hint">متن خوانده‌شده و ویرایش‌هات خودکار فقط روی همین گوشی ذخیره می‌شن تا با بسته‌شدن برنامه از دست نرن. هر سند رو می‌تونی دوباره باز کنی یا از تاریخچه حذفش کنی.</p>
+    <div id="historyList"></div>
+  </section>
+
   <section class="card" id="resultCard">
     <div id="result" lang="fa" dir="rtl"></div>
     <textarea id="edit" lang="fa" dir="rtl" aria-label="ویرایش متن"></textarea>
+    <p id="draftStatus" role="status"></p>
     <p class="hint">زردها و خط‌های با نوار نارنجی یعنی خواننده ازشون مطمئن نیست؛ خودت چکشون کن، مخصوصاً عددها رو.</p>
     <div class="actions">
       <button id="copy">📋 کپی متن</button>

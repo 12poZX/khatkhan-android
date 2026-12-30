@@ -4,14 +4,15 @@
 # github.com/RezaRoustaei/khatkhan) + its khatkhan-k8 models, bundled in
 # assets/www and served to the WebView from inside the APK. No network,
 # no permissions.
-# Toolchain: ~/workspace/tools/jdk (Temurin 17) + ~/workspace/tools/android-sdk
+# Toolchain: JDK 17 + Android SDK (platform 34 + build-tools).
+# JAVA_HOME / ANDROID_HOME override the default locations below.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-export JAVA_HOME="$HOME/workspace/tools/jdk"
+export JAVA_HOME="${JAVA_HOME:-$HOME/workspace/tools/jdk}"
 export PATH="$JAVA_HOME/bin:$PATH"
-SDK="$HOME/workspace/tools/android-sdk"
-BT="$SDK/build-tools/37.0.0"
+SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/workspace/tools/android-sdk}}"
+BT="$SDK/build-tools/${ANDROID_BUILD_TOOLS_VERSION:-37.0.0}"
 ANDROID_JAR="$SDK/platforms/android-34/android.jar"
 OUT_DIR="${KHATKHAN_OUT_DIR:-$HOME/workspace/your_files/khatkhan-android}"
 UPSTREAM="${KHATKHAN_UPSTREAM:-$HOME/workspace/khatkhan-upstream}"
@@ -57,7 +58,7 @@ fi
   --manifest app/AndroidManifest.xml \
   -A assets \
   --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 1 --version-name 1.0 \
+  --version-code 2 --version-name 1.1 \
   build/compiled.zip
 
 # Java -> class -> dex
